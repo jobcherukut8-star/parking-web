@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Campus Parking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5f2;--card:#fff;--ink:#14263a;--mute:#5d6b7a;--line:#d9ddd8;--sign:#f6b900;--signink:#14263a;--ok:#1d8a5a;--okbg:#dff3e8;--bad:#c23b2b;--badbg:#f8e0dc;--warn:#9a6a00;--warnbg:#fbefc8;--mnt:#6b7280;--mntbg:#e5e7eb;
+--hd:"Barlow Condensed","Arial Narrow",sans-serif;--tx:"Barlow","Segoe UI",Arial,sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a26;--card:#17273a;--ink:#eef2f6;--mute:#9fb0c1;--line:#2b3f55;--okbg:#14382b;--badbg:#44211d;--warnbg:#41330a;--warn:#f0c14b;--mntbg:#2a3647;--mnt:#a9b4c2;--ok:#4fcf93;--bad:#ff7b6b}}
+:root[data-theme="dark"]{--bg:#0f1a26;--card:#17273a;--ink:#eef2f6;--mute:#9fb0c1;--line:#2b3f55;--okbg:#14382b;--badbg:#44211d;--warnbg:#41330a;--warn:#f0c14b;--mntbg:#2a3647;--mnt:#a9b4c2;--ok:#4fcf93;--bad:#ff7b6b}
+html{color-scheme:light dark;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--tx)}
+h1,h2,h3{font-family:var(--hd);line-height:1.05;margin:0;letter-spacing:.2px}
+h2{font-size:30px;margin-bottom:14px}h3{font-size:21px;margin-bottom:10px}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header.top{background:var(--signink);color:#fff}
+header.top .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;font:700 24px var(--hd);text-decoration:none}
+.brand i{background:var(--sign);color:var(--signink);width:34px;height:34px;border-radius:6px;display:grid;place-items:center;font:700 24px var(--hd);font-style:normal}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav a{color:#dfe7ef;text-decoration:none;padding:8px 12px;border-radius:6px;font-weight:500}
+nav a:hover{background:rgba(255,255,255,.12)}
+nav a[aria-current=page]{background:var(--sign);color:var(--signink)}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--sign);outline-offset:2px}
+.hero{background:var(--signink);color:#fff;padding:36px 0 40px;border-top:1px solid rgba(255,255,255,.1)}
+.hero h1{font-size:clamp(40px,7vw,72px);max-width:12em}
+.hero p{max-width:34em;color:#c7d3df;font-size:18px;margin:14px 0 22px}
+.bays{display:flex;gap:0;flex-wrap:wrap;border-top:3px dashed rgba(255,255,255,.55);padding-top:0}
+.bay{width:58px;height:84px;border-left:3px solid rgba(255,255,255,.55);display:grid;place-items:center;font:700 15px var(--hd);color:#fff}
+.bay:last-child{border-right:3px solid rgba(255,255,255,.55)}
+.bay.Available b{width:34px;height:52px;border-radius:5px;background:var(--ok);opacity:.95;display:grid;place-items:center}
+.bay.Occupied b,.bay.Reserved b,.bay.Maintenance b{width:34px;height:52px;border-radius:9px;display:grid;place-items:center}
+.bay.Occupied b{background:var(--bad)}.bay.Reserved b{background:var(--sign);color:var(--signink)}.bay.Maintenance b{background:var(--mnt)}
+main{padding:28px 0 60px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.stat b{display:block;font:700 40px var(--hd)}.stat span{color:var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mute);border-bottom:2px solid var(--line);padding:8px 10px;white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600}
+.Available,.Completed{--c:var(--ok)}
+.pill.Available,.pill.Completed{background:var(--okbg);color:var(--ok)}
+.pill.Occupied,.pill.Cancelled,.pill.Closed{background:var(--badbg);color:var(--bad)}
+.pill.Reserved,.pill.Active{background:var(--warnbg);color:var(--warn)}
+.pill.Maintenance{background:var(--mntbg);color:var(--mnt)}
+.meter{height:10px;background:var(--line);border-radius:6px;overflow:hidden;min-width:90px}
+.meter i{display:block;height:100%;background:var(--ok)}
+.meter i.mid{background:var(--sign)}.meter i.hi{background:var(--bad)}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 4px}
+select,input{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.f{margin-bottom:14px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{font:600 16px var(--tx);cursor:pointer;border:0;border-radius:8px;padding:10px 18px;background:var(--sign);color:var(--signink)}
+button:hover{filter:brightness(.95)}
+button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.sm{padding:5px 12px;font-size:14px}
+.msg{margin:12px 0 0;padding:10px 12px;border-radius:8px;font-weight:500}
+.msg.ok{background:var(--okbg);color:var(--ok)}.msg.err{background:var(--badbg);color:var(--bad)}
+.lotbar{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:22px 0 8px}
+.lotbar small{color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.tile{padding:12px 8px;text-align:center;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font-weight:500}
+.tile b{display:block;font:700 22px var(--hd)}.tile small{display:block;color:var(--mute);font-size:12px}
+.tile.Available{border-color:var(--ok)}.tile.Occupied{border-color:var(--bad)}.tile.Reserved{border-color:var(--sign)}.tile.Maintenance{border-color:var(--mnt);border-style:dashed}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-bottom:6px}
+.empty{color:var(--mute);padding:14px 0}
+footer{border-top:1px solid var(--line);color:var(--mute);padding:20px 0;font-size:14px}
+@media(prefers-reduced-motion:no-preference){.hero h1{animation:rise .5s ease-out}@keyframes rise{from{opacity:0;transform:translateY(10px)}}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="#overview"><i>P</i>Smart Campus Parking</a>
+<nav id="nav" aria-label="Main"></nav>
+</div></header>
+<div id="hero"></div>
+<main><div class="wrap" id="view"></div></main>
+<footer><div class="wrap">Smart Campus Parking · data is stored in this browser only · fee rule: 2.00 per started hour, half for bikes and scooters, capped at 20.00</div></footer>
+
+<script>
+(function(){
+var KEY="scp_state_v1",S,$=function(s){return document.querySelector(s)};
+var esc=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+function seed(){return{
+lots:[[1,"Main Gate Lot","Main Gate, Main Campus","Student",150,1],[2,"Admin Block Lot","Behind Administration Block","Staff",60,1],[3,"Visitor Lot","Main Entrance Plaza","Visitor",40,1],[4,"Library Parking","East Wing, near Library","Mixed",80,1],[5,"Habib Complex Lot","Near Habib Block","Mixed",120,1],[6,"Canteen Lot","Hostel Block Annex","Student",90,0]].map(function(r){return{id:r[0],name:r[1],loc:r[2],type:r[3],cap:r[4],active:!!r[5]}}),
+slots:[[1,1,"A-01","Regular","Occupied"],[2,1,"A-02","EV","Available"],[3,2,"S-01","Regular","Occupied"],[4,3,"V-01","Disabled","Available"],[5,4,"L-01","TwoWheeler","Occupied"],[6,5,"SP-01","Regular","Reserved"]].map(function(r){return{id:r[0],lot:r[1],num:r[2],type:r[3],status:r[4]}}),
+users:[[1,"Kato Alvin","katoalvin@gmail.com","+256500001","Student","S2023001"],[2,"Job Cherukut","cherukutjob@gmail.com","+256500002","Staff","E1045"],[3,"Okello Sam","okellosam@gmail.com","+256500003","Visitor",""],[4,"Joseph Cherukut","cherukutjoseph@gmail.com","+256500004","Student","S2022178"],[5,"Mutai Enos","mutaienos@gmail.com","+256500005","Staff","E0921"],[6,"Walusimbe Aler","walusimbe@gmail.com","+256500006","Student","S2024042"]].map(function(r){return{id:r[0],name:r[1],email:r[2],phone:r[3],role:r[4],cid:r[5]}}),
+vehicles:[[1,1,"UGA01AB1234","Bike","Honda Shine"],[2,2,"UKL02CD5678","Car","Hyundai i20"],[3,3,"UAA03EF9012","Car","Maruti Swift"],[4,4,"UGA04GH3456","Scooter","TVS Jupiter"],[5,5,"UBL05IJ7890","EV","Tata Nexon EV"],[6,6,"KA06KL2345","Car","Honda City"]].map(function(r){return{id:r[0],user:r[1],plate:r[2],type:r[3],model:r[4]}}),
+sessions:[[1,1,1,"2026-11-16T08:15:00",null,null,"Active"],[2,2,3,"2026-11-16T08:40:00",null,null,"Active"],[3,4,5,"2026-11-16T09:05:00",null,null,"Active"],[4,5,2,"2026-11-15T09:00:00","2026-11-15T13:30:00",90,"Completed"],[5,3,4,"2026-11-15T10:10:00","2026-11-15T11:40:00",30,"Completed"],[6,6,6,"2026-11-14T14:00:00",null,null,"Cancelled"]].map(function(r){return{id:r[0],veh:r[1],slot:r[2],entry:r[3],exit:r[4],fee:r[5],status:r[6]}})}}
+function load(){try{var r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+S=load();
+var nid=function(a){return a.reduce(function(m,x){return Math.max(m,x.id)},0)+1};
+var by=function(a,id){return a.filter(function(x){return x.id==id})[0]};
+
+/* ---- functions mirrored from the SQL file ---- */
+function fnAvailable(l){return S.slots.filter(function(s){return s.lot==l&&s.status=="Available"}).length}
+function fnIsAvailable(id){var s=by(S.slots,id);return !!s&&s.status=="Available"}
+function fnFee(entry,exit,type){var m=(new Date(exit)-new Date(entry))/60000;var h=Math.max(1,Math.ceil(m/60));var f=h*2;if(type=="Bike"||type=="Scooter")f=f/2;return Math.min(f,20)}
+function fnOcc(l){var r=S.slots.filter(function(s){return s.lot==l});if(!r.length)return 0;return Math.round(r.filter(function(s){return s.status=="Occupied"}).length*10000/r.length)/100}
+function fnSpent(u){var vs=S.vehicles.filter(function(v){return v.user==u}).map(function(v){return v.id});return S.sessions.filter(function(s){return vs.indexOf(s.veh)>-1&&s.status=="Completed"}).reduce(function(a,s){return a+(s.fee||0)},0)}
+
+/* ---- procedures ---- */
+function spCheckIn(veh,slot){
+ if(!fnIsAvailable(slot))throw new Error("Slot is not available");
+ if(S.sessions.some(function(s){return s.veh==veh&&s.status=="Active"}))throw new Error("Vehicle already has an active session");
+ var id=nid(S.sessions);S.sessions.push({id:id,veh:veh,slot:slot,entry:new Date().toISOString(),exit:null,fee:null,status:"Active"});
+ by(S.slots,slot).status="Occupied";save();return id}
+function spCheckOut(id){
+ var s=by(S.sessions,id);if(!s||s.status!="Active")throw new Error("No active session found");
+ var v=by(S.vehicles,s.veh),fee=fnFee(s.entry,new Date(),v.type);
+ s.exit=new Date().toISOString();s.fee=fee;s.status="Completed";by(S.slots,s.slot).status="Available";save();return fee}
+function spRegister(user,plate,type,model){
+ plate=plate.trim().toUpperCase();if(!plate)throw new Error("Enter a plate number");
+ if(!by(S.users,user))throw new Error("Choose an owner");
+ if(S.vehicles.some(function(v){return v.plate==plate}))throw new Error("Plate "+plate+" is already registered");
+ var id=nid(S.vehicles);S.vehicles.push({id:id,user:+user,plate:plate,type:type,model:model.trim()});save();return id}
+
+var fm=function(n){return Number(n).toFixed(2)};
+var fd=function(d){if(!d)return "—";var x=new Date(d);return x.toLocaleDateString(undefined,{day:"numeric",month:"short"})+", "+x.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})};
+var pill=function(t){return '<span class="pill '+t+'">'+t+'</span>'};
+var msg={};var setMsg=function(k,t,e){msg[k]={t:t,e:e}};
+var showMsg=function(k){var m=msg[k];return m?'<div class="msg '+(m.e?"err":"ok")+'" role="status">'+esc(m.t)+'</div>':""};
+var meter=function(p){return '<div class="meter" aria-hidden="true"><i class="'+(p>=80?"hi":p>=50?"mid":"")+'" style="width:'+p+'%"></i></div>'};
+var tbl=function(h,rows,e){return rows.length?'<div class="tw"><table><thead><tr>'+h.map(function(x){return"<th>"+x+"</th>"}).join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table></div>':'<p class="empty">'+e+'</p>'};
+var opts=function(a,f,sel){return a.map(function(x){return'<option value="'+x[0]+'"'+(x[0]==sel?" selected":"")+'>'+esc(x[1])+'</option>'}).join("")};
+
+/* ---- views ---- */
+var pages=[["overview","Overview"],["bays","Bays"],["park","Check in/out"],["vehicles","Vehicles"],["sessions","Sessions"],["fees","Fees"]];
+var ui={lot:"",type:"",slotSel:"",calcType:"Car",calcMin:90};
+function vOverview(){
+ var act=S.lots.filter(function(l){return l.active}),avail=S.slots.filter(function(s){return s.status=="Available"&&by(S.lots,s.lot).active}).length;
+ var rev=S.sessions.filter(function(s){return s.status=="Completed"}).reduce(function(a,s){return a+(s.fee||0)},0);
+ var rep=act.map(function(l){return{l:l,a:fnAvailable(l.id),p:fnOcc(l.id)}}).sort(function(a,b){return b.p-a.p});
+ var recent=S.sessions.slice().sort(function(a,b){return new Date(b.entry)-new Date(a.entry)}).slice(0,5);
+ return '<div class="stats">'+[[avail,"bays free right now"],[act.length+" of "+S.lots.length,"lots open"],[S.sessions.filter(function(s){return s.status=="Active"}).length,"vehicles parked"],[fm(rev),"fees collected"]].map(function(x){return'<div class="card stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join("")+'</div>'+
+ '<div class="grid2"><div class="card"><h3>Lot occupancy</h3>'+tbl(["Lot","Free","Capacity","Occupied"],rep.map(function(r){return'<tr><td>'+esc(r.l.name)+'</td><td>'+r.a+'</td><td>'+r.l.cap+'</td><td><div style="display:flex;gap:8px;align-items:center">'+meter(r.p)+'<span>'+r.p+'%</span></div></td></tr>'}),"No active lots.")+'<p class="empty" style="padding-bottom:0">Occupancy counts the bays registered in each lot.</p></div>'+
+ '<div class="card"><h3>Latest sessions</h3>'+tbl(["Plate","Slot","Entry","Status"],recent.map(function(s){var v=by(S.vehicles,s.veh),sl=by(S.slots,s.slot);return'<tr><td>'+esc(v.plate)+'</td><td>'+esc(sl.num)+'</td><td>'+fd(s.entry)+'</td><td>'+pill(s.status)+'</td></tr>'}),"No sessions yet.")+'<p style="margin:14px 0 0"><a href="#park"><button>Check a vehicle in</button></a></p></div></div>'}
+function vBays(){
+ var h='<h2>Bays</h2><div class="legend"><span>'+pill("Available")+'</span><span>'+pill("Occupied")+'</span><span>'+pill("Reserved")+'</span><span>'+pill("Maintenance")+'</span><span>Select a bay to cycle it between available, reserved and maintenance. Occupied bays free up on check-out.</span></div>'+showMsg("bays");
+ S.lots.forEach(function(l){var sl=S.slots.filter(function(s){return s.lot==l.id});
+  h+='<div class="lotbar"><h3>'+esc(l.name)+'</h3>'+(l.active?"":pill("Closed"))+'<small>'+esc(l.loc)+' · '+l.type+' · '+fnAvailable(l.id)+' free of '+sl.length+' registered bays</small></div>';
+  h+=sl.length?'<div class="tiles">'+sl.map(function(s){return'<button class="tile '+s.status+'" data-slot="'+s.id+'" '+(s.status=="Occupied"?"disabled":"")+' aria-label="Bay '+esc(s.num)+', '+s.status+'"><b>'+esc(s.num)+'</b><small>'+s.type+'</small><small>'+s.status+'</small></button>'}).join("")+'</div>':'<p class="empty">No bays added to this lot yet.</p>'});
+ h+='<div class="card" style="margin-top:26px"><h3>Add a bay</h3><div class="row"><div class="f"><label for="nl">Lot</label><select id="nl">'+opts(S.lots.map(function(l){return[l.id,l.name]}))+'</select></div><div class="f"><label for="nn">Bay number</label><input id="nn" placeholder="e.g. A-03" maxlength="10"></div></div><div class="f"><label for="nt">Bay type</label><select id="nt"><option>Regular</option><option>Disabled</option><option>EV</option><option>TwoWheeler</option></select></div><button id="addslot">Add bay</button></div>';
+ return h}
+function vPark(){
+ var busy=S.sessions.filter(function(s){return s.status=="Active"}).map(function(s){return s.veh});
+ var free=S.vehicles.filter(function(v){return busy.indexOf(v.id)<0});
+ var lot=ui.lot||(S.lots.filter(function(l){return l.active})[0]||{}).id;ui.lot=lot;
+ var slots=S.slots.filter(function(s){return s.lot==lot&&s.status=="Available"&&(!ui.type||s.type==ui.type)}).sort(function(a,b){return a.num>b.num?1:-1});
+ var act=S.sessions.filter(function(s){return s.status=="Active"});
+ return '<h2>Check in and out</h2><div class="grid2"><div class="card"><h3>Check in</h3>'+
+ '<div class="f"><label for="cv">Vehicle</label><select id="cv">'+(free.length?opts(free.map(function(v){return[v.id,v.plate+" · "+v.type]})):'<option value="">All vehicles are parked</option>')+'</select></div>'+
+ '<div class="row"><div class="f"><label for="cl">Lot</label><select id="cl">'+opts(S.lots.filter(function(l){return l.active}).map(function(l){return[l.id,l.name+" ("+fnAvailable(l.id)+" free)"]}),0,lot)+'</select></div><div class="f"><label for="ct">Bay type</label><select id="ct"><option value="">Any</option>'+["Regular","Disabled","EV","TwoWheeler"].map(function(t){return'<option'+(ui.type==t?" selected":"")+'>'+t+'</option>'}).join("")+'</select></div></div>'+
+ '<div class="f"><label for="cs">Available bay</label><select id="cs">'+(slots.length?opts(slots.map(function(s){return[s.id,s.num+" · "+s.type]})):'<option value="">No bay matches. Try another lot or type.</option>')+'</select></div><button id="cin">Check in</button>'+showMsg("in")+'</div>'+
+ '<div class="card"><h3>Parked now</h3>'+tbl(["Plate","Bay","Since","Fee so far",""],act.map(function(s){var v=by(S.vehicles,s.veh);return'<tr><td>'+esc(v.plate)+'</td><td>'+esc(by(S.slots,s.slot).num)+'</td><td>'+fd(s.entry)+'</td><td>'+fm(fnFee(s.entry,new Date(),v.type))+'</td><td><button class="sm alt" data-out="'+s.id+'">Check out</button></td></tr>'}),"Nothing parked right now.")+showMsg("out")+'</div></div>'}
+function vVehicles(){
+ var sel=ui.owner||(S.users[0]||{}).id;
+ return '<h2>Vehicles and drivers</h2><div class="grid2"><div class="card"><h3>Register a vehicle</h3>'+
+ '<div class="f"><label for="vo">Owner</label><select id="vo">'+opts(S.users.map(function(u){return[u.id,u.name+" ("+u.role+")"]}),0,sel)+'</select></div>'+
+ '<div class="row"><div class="f"><label for="vp">Plate number</label><input id="vp" maxlength="20" placeholder="UAB 123C"></div><div class="f"><label for="vt">Type</label><select id="vt"><option>Car</option><option>Bike</option><option>Scooter</option><option>EV</option></select></div></div>'+
+ '<div class="f"><label for="vm">Make and model</label><input id="vm" maxlength="80"></div><button id="reg">Register vehicle</button>'+showMsg("veh")+'</div>'+
+ '<div class="card"><h3>Add a driver</h3><div class="f"><label for="un">Full name</label><input id="un" maxlength="100"></div><div class="row"><div class="f"><label for="ue">Email</label><input id="ue" type="email"></div><div class="f"><label for="up">Phone</label><input id="up" maxlength="20"></div></div><div class="row"><div class="f"><label for="ur">Role</label><select id="ur"><option>Student</option><option>Staff</option><option>Visitor</option></select></div><div class="f"><label for="uc">Campus ID (optional)</label><input id="uc" maxlength="30"></div></div><button id="adu">Add driver</button>'+showMsg("usr")+'</div></div>'+
+ '<div class="card" style="margin-top:18px"><h3>Registered vehicles</h3>'+tbl(["Plate","Type","Model","Owner","Role","Total spent"],S.vehicles.map(function(v){var u=by(S.users,v.user);return'<tr><td>'+esc(v.plate)+'</td><td>'+v.type+'</td><td>'+esc(v.model||"—")+'</td><td>'+esc(u.name)+'</td><td>'+u.role+'</td><td>'+fm(fnSpent(u.id))+'</td></tr>'}),"No vehicles registered.")+'</div>'}
+function vSessions(){
+ var f=ui.sf||"All",rows=S.sessions.filter(function(s){return f=="All"||s.status==f}).sort(function(a,b){return b.id-a.id});
+ return '<h2>Parking sessions</h2><div class="card"><div class="f" style="max-width:220px"><label for="sf">Show</label><select id="sf">'+["All","Active","Completed","Cancelled"].map(function(x){return'<option'+(x==f?" selected":"")+'>'+x+'</option>'}).join("")+'</select></div>'+
+ tbl(["#","Plate","Lot","Bay","Entry","Exit","Fee","Status"],rows.map(function(s){var v=by(S.vehicles,s.veh),sl=by(S.slots,s.slot);return'<tr><td>'+s.id+'</td><td>'+esc(v.plate)+'</td><td>'+esc(by(S.lots,sl.lot).name)+'</td><td>'+esc(sl.num)+'</td><td>'+fd(s.entry)+'</td><td>'+fd(s.exit)+'</td><td>'+(s.fee==null?"—":fm(s.fee))+'</td><td>'+pill(s.status)+'</td></tr>'}),"No sessions match this filter.")+'</div>'}
+function vFees(){
+ var e=new Date(2000,0,1,8,0),x=new Date(e.getTime()+ui.calcMin*60000),fee=fnFee(e,x,ui.calcType),h=Math.max(1,Math.ceil(ui.calcMin/60));
+ return '<h2>Fees</h2><div class="grid2"><div class="card"><h3>Fee calculator</h3><div class="row"><div class="f"><label for="ft">Vehicle type</label><select id="ft">'+["Car","EV","Bike","Scooter"].map(function(t){return'<option'+(t==ui.calcType?" selected":"")+'>'+t+'</option>'}).join("")+'</select></div><div class="f"><label for="fmin">Minutes parked</label><input id="fmin" type="number" min="1" max="1440" value="'+ui.calcMin+'"></div></div>'+
+ '<p style="font:700 52px var(--hd);margin:6px 0 0">'+fm(fee)+'</p><p class="empty" style="padding-top:0">'+h+' started hour'+(h>1?"s":"")+' at 2.00'+((ui.calcType=="Bike"||ui.calcType=="Scooter")?', halved for two-wheelers':'')+(fee>=20?', capped at 20.00':'')+'.</p></div>'+
+ '<div class="card"><h3>Rates</h3>'+tbl(["Vehicle","Per started hour","Daily cap"],[["Car","2.00","20.00"],["EV","2.00","20.00"],["Bike","1.00","20.00"],["Scooter","1.00","20.00"]].map(function(r){return"<tr><td>"+r.join("</td><td>")+"</td></tr>"}),"")+'<p class="empty" style="padding-bottom:0">Any visit shorter than an hour is charged as one hour.</p></div></div>'+
+ '<div class="card" style="margin-top:18px"><h3>Reset demo data</h3><p class="empty" style="padding-top:0">Restores the sample lots, bays, drivers and sessions.</p><button class="alt" id="reset">Reset data</button></div>'}
+
+function vHero(r){
+ if(r!="overview")return"";
+ return '<section class="hero"><div class="wrap"><h1>Find a bay before you reach the gate.</h1><p>Live availability across every campus lot, with check-in, check-out and fees handled in one place.</p><div class="bays" aria-label="Live bay map">'+S.slots.slice(0,18).map(function(s){return'<div class="bay '+s.status+'" title="'+esc(s.num)+': '+s.status+'"><b>'+esc(s.num.split("-").pop())+'</b></div>'}).join("")+'</div></div></section>'}
+
+function route(){var r=(location.hash||"#overview").slice(1);if(!pages.some(function(p){return p[0]==r}))r="overview";return r}
+function render(){
+ var r=route();
+ $("#nav").innerHTML=pages.map(function(p){return'<a href="#'+p[0]+'"'+(p[0]==r?' aria-current="page"':"")+'>'+p[1]+'</a>'}).join("");
+ $("#hero").innerHTML=vHero(r);
+ $("#view").innerHTML={overview:vOverview,bays:vBays,park:vPark,vehicles:vVehicles,sessions:vSessions,fees:vFees}[r]();
+ bind(r)}
+var on=function(id,fn){var e=document.getElementById(id);if(e)e.addEventListener("click",fn)};
+var val=function(id){return document.getElementById(id).value};
+function bind(r){
+ if(r=="bays"){
+  document.querySelectorAll("[data-slot]").forEach(function(b){b.addEventListener("click",function(){var s=by(S.slots,b.dataset.slot),n={Available:"Reserved",Reserved:"Maintenance",Maintenance:"Available"};s.status=n[s.status];save();render()})});
+  on("addslot",function(){var num=val("nn").trim().toUpperCase(),lot=+val("nl");
+   if(!num){setMsg("bays","Enter a bay number.",1)}else if(S.slots.some(function(s){return s.lot==lot&&s.num==num})){setMsg("bays","Bay "+num+" already exists in that lot.",1)}else{S.slots.push({id:nid(S.slots),lot:lot,num:num,type:val("nt"),status:"Available"});save();setMsg("bays","Bay "+num+" added.")}render()})}
+ if(r=="park"){
+  document.getElementById("cl").addEventListener("change",function(){ui.lot=+this.value;render()});
+  document.getElementById("ct").addEventListener("change",function(){ui.type=this.value;render()});
+  on("cin",function(){try{var v=val("cv"),s=val("cs");if(!v||!s)throw new Error("Choose a vehicle and an available bay.");var id=spCheckIn(+v,+s);setMsg("in","Checked in. Session #"+id+" started.")}catch(e){setMsg("in",e.message,1)}render()});
+  document.querySelectorAll("[data-out]").forEach(function(b){b.addEventListener("click",function(){try{var f=spCheckOut(+b.dataset.out);setMsg("out","Checked out. Fee charged: "+fm(f)+".")}catch(e){setMsg("out",e.message,1)}render()})})}
+ if(r=="vehicles"){
+  document.getElementById("vo").addEventListener("change",function(){ui.owner=this.value});
+  on("reg",function(){try{ui.owner=val("vo");var id=spRegister(val("vo"),val("vp"),val("vt"),val("vm"));setMsg("veh","Vehicle registered with ID "+id+".")}catch(e){setMsg("veh",e.message,1)}render()});
+  on("adu",function(){var n=val("un").trim(),m=val("ue").trim(),c=val("uc").trim();
+   if(!n||!/^\S+@\S+\.\S+$/.test(m))setMsg("usr","Enter a name and a valid email.",1);
+   else if(S.users.some(function(u){return u.email.toLowerCase()==m.toLowerCase()}))setMsg("usr","That email is already registered.",1);
+   else if(c&&S.users.some(function(u){return u.cid==c}))setMsg("usr","That campus ID is already in use.",1);
+   else{S.users.push({id:nid(S.users),name:n,email:m,phone:val("up").trim(),role:val("ur"),cid:c});save();setMsg("usr",n+" added. You can now register their vehicle.")}render()})}
+ if(r=="sessions")document.getElementById("sf").addEventListener("change",function(){ui.sf=this.value;render()});
+ if(r=="fees"){
+  document.getElementById("ft").addEventListener("change",function(){ui.calcType=this.value;render()});
+  var fm_=document.getElementById("fmin");fm_.addEventListener("change",function(){ui.calcMin=Math.min(1440,Math.max(1,+this.value||1));render()});
+  on("reset",function(){S=seed();save();msg={};render()})}}
+window.addEventListener("hashchange",function(){window.scrollTo(0,0);render()});
+render();
+})();
+</script>
+</body>
+</html>
